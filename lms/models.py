@@ -1,6 +1,4 @@
-from django.conf import settings
 from django.db import models
-from phonenumber_field.modelfields import PhoneNumberField
 
 
 class Course(models.Model):
@@ -21,20 +19,6 @@ class Course(models.Model):
         null=True,
         verbose_name="Описание",
         help_text="Опишите курс",
-    )
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        blank=True,
-        null=True,
-        related_name="courses",
-        verbose_name="Владелец курса",
-        help_text="Укажите владельца курса",
-    )
-    price = models.PositiveIntegerField(
-        default=0,
-        verbose_name="Цена курса",
-        help_text="Укажите цену курса",
     )
 
     class Meta:
@@ -77,15 +61,6 @@ class Lesson(models.Model):
         verbose_name="Ссылка на видео",
         help_text="Укажите ссылку на видео",
     )
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        blank=True,
-        null=True,
-        related_name="lessons",
-        verbose_name="Владелец урока",
-        help_text="Укажите владельца урока",
-    )
 
     class Meta:
         verbose_name = "Урок"
@@ -94,27 +69,3 @@ class Lesson(models.Model):
 
     def __str__(self):
         return self.title
-
-
-class Subscription(models.Model):
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="subscriptions",
-        verbose_name="Пользователь",
-    )
-    course = models.ForeignKey(
-        Course,
-        on_delete=models.CASCADE,
-        related_name="subscriptions",
-        verbose_name="Курс",
-    )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата подписки")
-
-    class Meta:
-        verbose_name = "Подписка"
-        verbose_name_plural = "Подписки"
-        unique_together = ("user", "course")
-
-    def __str__(self):
-        return f"{self.user} — {self.course}"

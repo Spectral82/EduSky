@@ -1,7 +1,7 @@
+
 import os
 from pathlib import Path
 
-# BASE_DIR
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("SECRET_KEY", "временный-ключ-для-разработки")
@@ -73,6 +73,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 

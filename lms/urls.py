@@ -8,7 +8,6 @@ from lms.views import (
     LessonListAPIView,
     LessonRetrieveAPIView,
     LessonUpdateAPIView,
-    SubscriptionCreateAPIView,
 )
 
 router = DefaultRouter()
@@ -20,5 +19,4 @@ urlpatterns = [
     path("lessons/<int:pk>/", LessonRetrieveAPIView.as_view(), name="lesson-detail"),
     path("lessons/<int:pk>/update/", LessonUpdateAPIView.as_view(), name="lesson-update"),
     path("lessons/<int:pk>/delete/", LessonDestroyAPIView.as_view(), name="lesson-delete"),
-    path("subscriptions/create/", SubscriptionCreateAPIView.as_view(), name="subscription-create"),
 ] + router.urls
