@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
-from lms.models import Course, Lesson, Subscription
+from lms.models import Course, Lesson
 
 
 class LessonSerializer(serializers.ModelSerializer):
+    """Сериализатор урока: работает и отдельно, и как вложенный для курса."""
+
     class Meta:
         model = Lesson
         fields = "__all__"
@@ -19,9 +21,3 @@ class CourseSerializer(serializers.ModelSerializer):
 
     def get_lessons_count(self, obj):
         return obj.lessons.count()
-
-
-class SubscriptionSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Subscription
-        fields = "__all__"
