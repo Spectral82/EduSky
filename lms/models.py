@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -19,6 +20,15 @@ class Course(models.Model):
         null=True,
         verbose_name="Описание",
         help_text="Опишите курс",
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="courses",
+        verbose_name="Владелец курса",
+        help_text="Укажите владельца курса",
     )
 
     class Meta:
@@ -60,6 +70,15 @@ class Lesson(models.Model):
         max_length=500,
         verbose_name="Ссылка на видео",
         help_text="Укажите ссылку на видео",
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name="lessons",
+        verbose_name="Владелец урока",
+        help_text="Укажите владельца урока",
     )
 
     class Meta:
