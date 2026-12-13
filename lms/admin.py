@@ -5,7 +5,7 @@ from lms.models import Course, Lesson, Payment, Subscription
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("id", "title", "price", "owner")
+    list_display = ("id", "title", "price", "owner", "updated_at")
     search_fields = ("title", "description")
 
 

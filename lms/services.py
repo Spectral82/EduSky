@@ -70,7 +70,7 @@ def create_stripe_checkout_session(price_id, success_url, cancel_url):
 
 
 def retrieve_stripe_session(session_id):
-    """Получает статус сессии оплаты из Stripe (Session Retrieve)."""
+    """Получает статус сессии оплаты из Stripe."""
     response = requests.get(
         f"{STRIPE_API_URL}/checkout/sessions/{session_id}",
         headers=_headers(),
@@ -79,6 +79,6 @@ def retrieve_stripe_session(session_id):
     data = response.json()
     return {
         "session_id": data["id"],
-        "payment_status": data.get("payment_status"),  # paid / unpaid
-        "status": data.get("status"),  # complete / open / expired
+        "payment_status": data.get("payment_status"),
+        "status": data.get("status"),
     }

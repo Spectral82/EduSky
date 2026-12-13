@@ -9,6 +9,7 @@ from lms import services
 from lms.models import Course, Lesson, Payment, Subscription
 from lms.paginators import CoursePaginator, LessonPaginator
 from lms.serializers import CourseSerializer, LessonSerializer, PaymentSerializer
+from lms.tasks import send_course_update_email
 from users.permissions import IsModer, IsOwner
 
 
@@ -32,6 +33,10 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        send_course_update_email.delay(instance.id)
 
 
 class LessonCreateAPIView(generics.CreateAPIView):
@@ -130,7 +135,6 @@ class PaymentCreateAPIView(generics.CreateAPIView):
             )
         course = get_object_or_404(Course, pk=course_id)
 
-        # Порядок строго по заданию: продукт → цена → сессия.
         try:
             product_id = services.create_stripe_product(course)
             price_id = services.create_stripe_price(course, product_id)
