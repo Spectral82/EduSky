@@ -13,13 +13,11 @@ class Course(models.Model):
         blank=True,
         null=True,
         verbose_name="Превью",
-        help_text="Загрузите превью курса",
     )
     description = models.TextField(
         blank=True,
         null=True,
         verbose_name="Описание",
-        help_text="Укажите описание курса",
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -28,14 +26,16 @@ class Course(models.Model):
         null=True,
         related_name="courses",
         verbose_name="Владелец курса",
-        help_text="Укажите владельца курса",
     )
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         default=10000.00,
         verbose_name="Цена курса",
-        help_text="Укажите цену курса в рублях",
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Дата последнего обновления",
     )
 
     class Meta:
@@ -53,25 +53,14 @@ class Lesson(models.Model):
         on_delete=models.CASCADE,
         related_name="lessons",
         verbose_name="Курс",
-        help_text="Укажите курс",
     )
-    title = models.CharField(
-        max_length=150,
-        verbose_name="Название",
-        help_text="Укажите название урока",
-    )
-    description = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Описание",
-        help_text="Укажите описание урока",
-    )
+    title = models.CharField(max_length=150, verbose_name="Название")
+    description = models.TextField(blank=True, null=True, verbose_name="Описание")
     preview = models.ImageField(
         upload_to="lms/lessons/previews/",
         blank=True,
         null=True,
         verbose_name="Превью",
-        help_text="Загрузите превью урока",
     )
     video_url = models.URLField(
         max_length=500,
@@ -85,7 +74,6 @@ class Lesson(models.Model):
         null=True,
         related_name="lessons",
         verbose_name="Владелец урока",
-        help_text="Укажите владельца урока",
     )
 
     class Meta:
@@ -105,14 +93,12 @@ class Subscription(models.Model):
         on_delete=models.CASCADE,
         related_name="subscriptions",
         verbose_name="Пользователь",
-        help_text="Укажите пользователя",
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
         related_name="subscriptions",
         verbose_name="Курс",
-        help_text="Укажите курс",
     )
 
     class Meta:
@@ -130,7 +116,7 @@ class Subscription(models.Model):
 
 
 class Payment(models.Model):
-    """Платёж: за курс или урок. Может быть ручным или через Stripe."""
+    """Платёж: за курс или урок. Ручной или через Stripe."""
 
     PAYMENT_METHOD_CHOICES = [
         ("cash", "Наличные"),
@@ -149,12 +135,8 @@ class Payment(models.Model):
         on_delete=models.CASCADE,
         related_name="payments",
         verbose_name="Пользователь",
-        help_text="Укажите пользователя",
     )
-    payment_date = models.DateTimeField(
-        auto_now_add=True,
-        verbose_name="Дата оплаты",
-    )
+    payment_date = models.DateTimeField(auto_now_add=True, verbose_name="Дата оплаты")
     paid_course = models.ForeignKey(
         "lms.Course",
         on_delete=models.SET_NULL,
@@ -162,7 +144,6 @@ class Payment(models.Model):
         null=True,
         related_name="payments",
         verbose_name="Оплаченный курс",
-        help_text="Укажите оплаченный курс",
     )
     paid_lesson = models.ForeignKey(
         "lms.Lesson",
@@ -171,45 +152,30 @@ class Payment(models.Model):
         null=True,
         related_name="payments",
         verbose_name="Оплаченный урок",
-        help_text="Укажите оплаченный урок",
     )
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         verbose_name="Сумма оплаты",
-        help_text="Укажите сумму оплаты",
     )
     payment_method = models.CharField(
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
         default="stripe",
         verbose_name="Способ оплаты",
-        help_text="Выберите способ оплаты",
     )
     # --- Поля интеграции со Stripe ---
     stripe_product_id = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-        verbose_name="ID продукта в Stripe",
+        max_length=255, blank=True, null=True, verbose_name="ID продукта в Stripe"
     )
     stripe_price_id = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-        verbose_name="ID цены в Stripe",
+        max_length=255, blank=True, null=True, verbose_name="ID цены в Stripe"
     )
     stripe_session_id = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-        verbose_name="ID сессии оплаты в Stripe",
+        max_length=255, blank=True, null=True, verbose_name="ID сессии оплаты в Stripe"
     )
     payment_link = models.URLField(
-        max_length=500,
-        blank=True,
-        null=True,
-        verbose_name="Ссылка на оплату",
+        max_length=500, blank=True, null=True, verbose_name="Ссылка на оплату"
     )
     status = models.CharField(
         max_length=20,

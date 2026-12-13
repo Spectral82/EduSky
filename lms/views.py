@@ -9,6 +9,7 @@ from lms import services
 from lms.models import Course, Lesson, Payment, Subscription
 from lms.paginators import CoursePaginator, LessonPaginator
 from lms.serializers import CourseSerializer, LessonSerializer, PaymentSerializer
+from lms.tasks import send_course_update_email
 from users.permissions import IsModer, IsOwner
 
 
@@ -23,7 +24,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return [IsAuthenticated()]
         if self.action == "create":
-            return [IsAuthenticated(), ~IsModer()]
+            return [IsAuthenticated(), ~IsModer]
         if self.action == "destroy":
             return [IsAuthenticated(), IsOwner]
         if self.action in ("update", "partial_update"):
@@ -32,6 +33,11 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        instance = serializer.save()  # обновление уже прошло успешно
+        # Вызов задачи согласно документации Celery — асинхронно через .delay()
+        send_course_update_email.delay(instance.id)
 
 
 class LessonCreateAPIView(generics.CreateAPIView):
