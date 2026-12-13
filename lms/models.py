@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import models
-from phonenumber_field.modelfields import PhoneNumberField
 
 
 class Course(models.Model):
@@ -20,7 +19,7 @@ class Course(models.Model):
         blank=True,
         null=True,
         verbose_name="Описание",
-        help_text="Опишите курс",
+        help_text="Укажите описание курса",
     )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -30,11 +29,6 @@ class Course(models.Model):
         related_name="courses",
         verbose_name="Владелец курса",
         help_text="Укажите владельца курса",
-    )
-    price = models.PositiveIntegerField(
-        default=0,
-        verbose_name="Цена курса",
-        help_text="Укажите цену курса",
     )
 
     class Meta:
@@ -63,7 +57,7 @@ class Lesson(models.Model):
         blank=True,
         null=True,
         verbose_name="Описание",
-        help_text="Опишите урок",
+        help_text="Укажите описание урока",
     )
     preview = models.ImageField(
         upload_to="lms/lessons/previews/",
@@ -97,24 +91,32 @@ class Lesson(models.Model):
 
 
 class Subscription(models.Model):
+    """Подписка пользователя на обновления курса."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="subscriptions",
         verbose_name="Пользователь",
+        help_text="Укажите пользователя",
     )
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE,
         related_name="subscriptions",
         verbose_name="Курс",
+        help_text="Укажите курс",
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата подписки")
 
     class Meta:
-        verbose_name = "Подписка"
-        verbose_name_plural = "Подписки"
-        unique_together = ("user", "course")
+        verbose_name = "Подписка на курс"
+        verbose_name_plural = "Подписки на курсы"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "course"),
+                name="unique_user_course_subscription",
+            )
+        ]
 
     def __str__(self):
-        return f"{self.user} — {self.course}"
+        return f"{self.user} → {self.course}"

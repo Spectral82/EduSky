@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from users.models import User
+from users.models import Payment, User
 
 
 @admin.register(User)
@@ -24,3 +24,10 @@ class CustomUserAdmin(UserAdmin):
     )
     search_fields = ("email",)
     ordering = ("email",)
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "amount", "payment_method", "payment_date", "paid_course", "paid_lesson")
+    list_filter = ("payment_method", "paid_course")
+    search_fields = ("user__email",)

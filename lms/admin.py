@@ -5,8 +5,7 @@ from lms.models import Course, Lesson, Subscription
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("id", "title", "owner", "price")
-    list_filter = ("title",)
+    list_display = ("id", "title", "owner")
     search_fields = ("title", "description")
 
 
@@ -19,5 +18,5 @@ class LessonAdmin(admin.ModelAdmin):
 
 @admin.register(Subscription)
 class SubscriptionAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "course", "created_at")
-    list_filter = ("course",)
+    list_display = ("id", "user", "course")
+    search_fields = ("user__email", "course__title")
