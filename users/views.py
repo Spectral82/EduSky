@@ -1,36 +1,33 @@
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import generics, permissions, viewsets
-from rest_framework.filters import OrderingFilter
+from django.contrib.auth import get_user_model
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
 
-from users.models import Payment, User
-from users.serializers import (
-    PaymentSerializer,
-    UserRegisterSerializer,
-    UserSerializer,
-)
+from users.serializers import UserRegisterSerializer, UserSerializer
+
+User = get_user_model()
 
 
 class UserRegisterAPIView(generics.CreateAPIView):
-    """Регистрация нового пользователя. Доступна без авторизации."""
+    """Регистрация нового пользователя по email и паролю."""
 
-    queryset = User.objects.all()
     serializer_class = UserRegisterSerializer
     permission_classes = [permissions.AllowAny]
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(
+            {"message": "Пользователь успешно создан", "user_id": user.id},
+            status=status.HTTP_201_CREATED,
+        )
 
-class UserViewSet(viewsets.ModelViewSet):
-    """CRUD пользователей. Доступен только авторизованным (IsAuthenticated — по умолчанию из настроек)."""
 
-    queryset = User.objects.all()
+class UserProfileAPIView(generics.RetrieveUpdateAPIView):
+    """Профиль текущего пользователя."""
+
     serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
-
-class PaymentListAPIView(generics.ListAPIView):
-    """Список платежей с фильтрацией и сортировкой. Доступен только авторизованным."""
-
-    queryset = Payment.objects.all()
-    serializer_class = PaymentSerializer
-    filter_backends = [DjangoFilterBackend, OrderingFilter]
-    filterset_fields = ["paid_course", "paid_lesson", "payment_method"]
-    ordering_fields = ["payment_date"]
-    ordering = ["-payment_date"]
+    def get_object(self):
+        return self.request.user

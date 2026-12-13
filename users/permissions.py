@@ -1,19 +1,19 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 class IsModer(BasePermission):
-    """Проверяет, состоит ли пользователь в группе «moderators»."""
+    """Доступ только для группы moderators."""
 
-    message = "Недостаточно прав: доступно только модераторам."
+    message = "Действие доступно только модераторам."
 
     def has_permission(self, request, view):
         return request.user.groups.filter(name="moderators").exists()
 
 
 class IsOwner(BasePermission):
-    """Разрешает доступ к объекту только его владельцу."""
+    """Доступ только владельцу объекта."""
 
-    message = "Недостаточно прав: вы не являетесь владельцем этого объекта."
+    message = "Вы не являетесь владельцем этого объекта."
 
     def has_object_permission(self, request, view, obj):
-        return obj.owner == request.user
+        return getattr(obj, "owner", None) == request.user

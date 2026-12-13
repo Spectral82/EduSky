@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from lms.models import Course, Lesson, Subscription
+
+from lms.models import Course, Lesson, Payment, Subscription
 from lms.validators import validate_youtube_url
 
 
@@ -7,7 +8,6 @@ class LessonSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lesson
         fields = "__all__"
-        # Привязываем валидатор к полю video_url через extra_kwargs
         extra_kwargs = {
             "video_url": {"validators": [validate_youtube_url]}
         }
@@ -36,3 +36,18 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subscription
         fields = "__all__"
+
+
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = "__all__"
+        read_only_fields = [
+            "user",
+            "payment_date",
+            "stripe_product_id",
+            "stripe_price_id",
+            "stripe_session_id",
+            "payment_link",
+            "status",
+        ]
