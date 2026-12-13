@@ -24,7 +24,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return [IsAuthenticated()]
         if self.action == "create":
-            return [IsAuthenticated(), ~IsModer()]
+            return [IsAuthenticated(), ~IsModer]
         if self.action == "destroy":
             return [IsAuthenticated(), IsOwner]
         if self.action in ("update", "partial_update"):
@@ -35,7 +35,8 @@ class CourseViewSet(viewsets.ModelViewSet):
         serializer.save(owner=self.request.user)
 
     def perform_update(self, serializer):
-        instance = serializer.save()
+        instance = serializer.save()  # обновление уже прошло успешно
+        # Вызов задачи согласно документации Celery — асинхронно через .delay()
         send_course_update_email.delay(instance.id)
 
 
@@ -135,6 +136,7 @@ class PaymentCreateAPIView(generics.CreateAPIView):
             )
         course = get_object_or_404(Course, pk=course_id)
 
+        # Порядок строго по заданию: продукт → цена → сессия.
         try:
             product_id = services.create_stripe_product(course)
             price_id = services.create_stripe_price(course, product_id)
